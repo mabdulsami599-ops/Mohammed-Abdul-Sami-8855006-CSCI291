@@ -12,7 +12,7 @@ float priceB = 3.50;
 float priceC = 3.00;
 // Define the available quantities for each product
 int qtyA = 9;
-int qtyB = 9;g
+int qtyB = 9;
 int qtyC = 9;
 // Variable to keep track of the total sales or total cost
 float total = 0;
