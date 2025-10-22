@@ -1,0 +1,184 @@
+#include <stdio.h>
+#include <stdlib.h>
+// Admin password to access admin mode
+#define PASSWORD 1250
+// Minimum quantity threshold
+#define MIN_A 1
+#define MIN_B 1
+#define MIN_C 1
+// Define the prices for each product 
+float priceA = 4.00;
+float priceB = 3.50;
+float priceC = 3.00;
+// Define the available quantities for each product
+int qtyA = 9;
+int qtyB = 9;g
+int qtyC = 9;
+// Variable to keep track of the total sales or total cost
+float total = 0;
+// Variable for user's main menu choice
+int main() {
+    int choice;
+
+    while (1) {
+        // Display main menu
+        printf("\n===== THE VENDING MACHINE =====\n");
+        printf("1. Purchase a product\n");
+        printf("2. Admin user\n");
+        printf("3. Exit\n");
+        printf("Enter your number of choice: ");
+        scanf("%d", &choice);
+// Customer Menu
+        if (choice == 1) {  
+            int select;
+            float pay = 0, coin, price = 0;// Variables for payment handling
+            int *qty;// Pointer to selected product's quantity
+// Show available products and their stock
+            printf("\nThe Available products:\n");
+            printf("1. A (%.2f AED) - Qty: %d\n", priceA, qtyA);
+            printf("2. B (%.2f AED) - Qty: %d\n", priceB, qtyB);
+            printf("3. C (%.2f AED) - Qty: %d\n", priceC, qtyC);
+            printf("0. Cancel\n");
+            printf("Please select your product: ");
+            scanf("%d", &select);
+
+            if (select == 0) {
+                printf("Purchase cancelled.\n");
+                continue;// Go back to main menu
+            } else if (select == 1) { price = priceA; qty = &qtyA; }
+            else if (select == 2) { price = priceB; qty = &qtyB; }
+            else if (select == 3) { price = priceC; qty = &qtyC; }
+            else {
+                printf("Invalid selection.\n");
+                continue;
+            }
+// Check if selected product is in stock
+            if (*qty <= 0) {
+                printf("Sorry, product out of stock.\n");
+                continue;
+            }
+ // Confirm purchase
+            printf("You selected the item whcih costs %.2f AED\n", price);
+            printf("Confirm? (0 to cancel, 1 to continue): ");
+            int confirm;
+            scanf("%d", &confirm);
+            if (confirm == 0) {
+                printf("Your purchase has been cancelled.\n");
+                continue;
+            }
+// Coin insertion loop
+            while (pay < price) {
+                printf("Insert coins (1, 0.5, 0.25): ");
+                scanf("%f", &coin);
+
+                if (coin == 1.0 || coin == 0.5 || coin == 0.25) {
+                    pay += coin;
+                    if (pay < price)
+                        printf("Remaining: %.2f AED\n", price - pay);
+                } else {
+                     // Handle invalid coins
+                    printf("Invalid coin. Cancel the purchase? (1=Yes, 0=No): ");
+                    int cancel;
+                    scanf("%d", &cancel);
+                    if (cancel == 1) {
+                        printf("Returning %.2f AED.\n", pay);
+                        pay = 0;
+                        break;// Exit payment loop
+                    }
+                }
+            }
+ // If payment is enough to cover the price
+            if (pay >= price) {
+                float change = pay - price;// Calculate the change
+                printf("\nPayment completed! Please collect your product.\n");
+                printf("Change: %.2f AED\n", change);
+                *qty -= 1;// Reduce stock by 1
+                total += price;// Add the sale amount to the total sales
+
+                // Check for the low stock alerts
+                if (*qty <= MIN_A && select == 1)
+                    printf(" Alert: Product A is low in stock!\n");
+                if (*qty <= MIN_B && select == 2)
+                    printf("Alert: Product B is low in stock!\n");
+                if (*qty <= MIN_C && select == 3)
+                    printf("Alert: Product C is low in stock!\n");
+            }
+        }
+        // ADMIN MENU 
+else if (choice == 2) {
+            int pass;
+            // Password checking
+            printf("Enter admin password: ");
+            scanf("%d", &pass);
+            if (pass != PASSWORD) {
+                printf("Incorrect password.\n");
+                continue;
+            }
+// Admin menu loop
+            while (1) {
+                int adminChoice;
+                //admin option choices
+                printf("\n--- ADMIN MENU ---\n");
+                printf("1. Refill all products\n");
+                printf("2. Change the prices\n");
+                printf("3. Display total sales\n");
+                printf("4. Display stock\n");
+                printf("0. Exit admin mode\n");
+                printf("Enter your choice: ");
+                scanf("%d", &adminChoice);
+                // Option 1: refill the stock
+                if (adminChoice == 1) {
+                    qtyA = rand() % 20 + 1;
+                    qtyB = rand() % 20 + 1;
+                    qtyC = rand() % 20 + 1;
+                    printf("Products refilled successfully.\n");
+                } 
+                 // Option 2: change the prices
+                else if (adminChoice == 2) {
+                    printf("Enter new price for A: ");
+                    scanf("%f", &priceA);
+                    printf("Enter new price for B: ");
+                    scanf("%f", &priceB);
+                    printf("Enter new price for C: ");
+                    scanf("%f", &priceC);
+                    printf("Prices updated.\n");
+                } 
+                // Option 3: show and reset the total sales
+                else if (adminChoice == 3) {
+                    printf("Total sales: %.2f AED\n", total);
+                    printf("Reset total? (1=Yes, 0=No): ");
+                    int reset;
+                    scanf("%d", &reset);
+                    if (reset == 1) {
+                        total = 0;
+                        printf("Sales has been reset. Remember to collect money.\n");
+                    }
+                } 
+                //Option 4: display the stock levels
+                else if (adminChoice == 4) {
+                    printf("Stock levels:\nA: %d\nB: %d\nC: %d\n", qtyA, qtyB, qtyC);
+                } 
+                // Exiting the admin mode
+                else if (adminChoice == 0) {
+                    printf("Exiting admin mode...\n");
+                    break;
+                } 
+             
+                else {
+                    printf("Invalid admin option.\n");
+                }
+            }
+        }
+// Exiting the program
+        else if (choice == 3) {
+            printf("Exiting the vending machine... Goodbye!\n");
+            break;
+        }
+ //  invalid main menu input
+        else {
+            printf("Invalid main menu choice.\n");
+        }
+ 
+    }
+    return 0;
+}// End of the program
